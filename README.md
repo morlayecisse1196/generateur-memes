@@ -237,8 +237,11 @@ Les politiques RLS sont le cœur du modèle de sécurité :
 - **Table `memes`** : les quatre opérations (lecture, création, modification, suppression)
   sont conditionnées à `auth.uid() = user_id`. Un utilisateur ne peut donc ni lister, ni
   modifier, ni supprimer les mèmes d'un autre, même en appelant l'API directement.
-- **Storage** : l'écriture n'est autorisée que dans le dossier `{user_id}/`, vérifié côté
-  serveur par `storage.foldername(name)[1] = auth.uid()::text`.
+- **Storage** : lecture de la table, écriture et suppression ne sont autorisées que dans le
+  dossier `{user_id}/`, vérifié côté serveur par
+  `storage.foldername(name)[1] = auth.uid()::text`. La politique `select` est indispensable :
+  sans elle, `storage.remove()` ne retrouve pas l'objet à supprimer et le fichier reste
+  orphelin dans le bucket alors que la ligne a disparu de la base.
 - **Lecture des images** : le bucket est public en lecture. C'est un choix assumé — un lien
   partagé sur un réseau social doit pouvoir s'ouvrir sans compte. La confidentialité de la
   galerie reste assurée par la RLS : sans la ligne correspondante en base, personne ne peut

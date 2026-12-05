@@ -36,7 +36,18 @@ export default function Galerie() {
       setErreur(error.message)
       return
     }
-    await supabase.storage.from(BUCKET).remove([meme.image_path])
+
+    // L'erreur du Storage ne doit pas être avalée : sans elle, un fichier
+    // orphelin resterait dans le bucket sans que personne ne le sache.
+    const { error: erreurStorage } = await supabase.storage
+      .from(BUCKET)
+      .remove([meme.image_path])
+    if (erreurStorage) {
+      setErreur(
+        `Le mème a été supprimé, mais son image est restée dans le stockage : ${erreurStorage.message}`,
+      )
+    }
+
     setMemes((liste) => liste.filter((m) => m.id !== meme.id))
   }
 
@@ -57,7 +68,14 @@ export default function Galerie() {
       setErreur(error.message)
       return
     }
-    await supabase.storage.from(BUCKET).remove(chemins)
+
+    const { error: erreurStorage } = await supabase.storage.from(BUCKET).remove(chemins)
+    if (erreurStorage) {
+      setErreur(
+        `Les mèmes ont été supprimés, mais leurs images sont restées dans le stockage : ${erreurStorage.message}`,
+      )
+    }
+
     setMemes([])
   }
 

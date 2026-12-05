@@ -8,3 +8,8 @@ dist-ssr
 *.log
 .vscode/*
 !.vscode/extensions.json
+
+# Vidéo de démonstration : trop volumineuse pour GitHub (limite 100 Mo).
+# Conservée en local, à diffuser autrement (voir README).
+VIDEO DEMO/
+*.mp4

@@ -16,6 +16,19 @@ values (
 )
 on conflict (id) do nothing;
 
+-- Lecture de la table des objets : indispensable pour supprimer.
+-- Sans elle, storage.remove() ne retrouve pas l'objet et le fichier reste
+-- orphelin dans le bucket alors que la ligne a disparu de public.memes.
+-- Le fait que le bucket soit public ne rend lisible que l'URL directe,
+-- pas la table storage.objects.
+create policy "memes_storage_select_own_folder"
+  on storage.objects for select
+  to authenticated
+  using (
+    bucket_id = 'memes'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
 -- Écriture : uniquement dans son propre dossier {user_id}/...
 create policy "memes_storage_insert_own_folder"
   on storage.objects for insert
