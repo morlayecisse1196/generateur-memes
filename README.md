@@ -6,6 +6,10 @@ galerie personnelle.
 
 Mini-projet d'admission SUPINFO B.Eng.3 / M.Eng.1.
 
+> 📄 **[Dossier technique complet (PDF, 27 pages)](docs/dossier-technique.pdf)** — technologies,
+> architecture détaillée, installation pas à pas et création d'un projet Supabase depuis zéro,
+> migrations comprises.
+
 ---
 
 ## Sommaire
