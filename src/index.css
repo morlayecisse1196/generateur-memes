@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-marque-50: #eff5ff;
+  --color-marque-100: #dbe7fe;
+  --color-marque-500: #3b74f2;
+  --color-marque-600: #1d4ed8;
+  --color-marque-700: #1a3fae;
+  --color-marque-900: #15256b;
+
+  --font-titre: 'Anton', Impact, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-slate-50 text-slate-800 antialiased;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* Rend le canvas net sur les écrans à forte densité sans toucher à sa résolution interne. */
+canvas {
+  image-rendering: auto;
+}
