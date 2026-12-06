@@ -391,6 +391,7 @@ SOMMAIRE = [
         '3.5  Le modèle de sécurité : la RLS',
         '3.6  Le moteur de rendu en détail',
         '3.7  Routage et authentification',
+        '3.8  Les images de départ et le bouton « Inspire-moi »',
     ]),
     ('4', 'Installer le projet sur une autre machine', [
         '4.1  Prérequis',
@@ -493,6 +494,12 @@ H.append(tableau(
          'Sans titre, une galerie de vingt images devient inexploitable.'],
         ['Nettoyage du stockage à la suppression',
          'Supprimer une ligne sans supprimer le fichier laisse grossir le bucket indéfiniment.'],
+        ['Huit images de départ',
+         'Sans image sous la main, l\u2019application ne se teste pas. Huit images livrées '
+         'avec le projet permettent de produire un mème immédiatement, démonstration comprise.'],
+        ['Bouton « Inspire-moi »',
+         'La vraie difficulté pour l\u2019utilisateur est le texte, pas l\u2019outil. Un '
+         'tirage au sort dans une liste de légendes écrites à la main lève la page blanche.'],
     ],
     [6.0 * cm, 11.0 * cm],
 ))
@@ -509,10 +516,13 @@ H.append(puce(
     "<b>Pas de galerie publique.</b> Chaque utilisateur ne voit que ses créations. Une "
     "galerie publique exigerait une modération des contenus, ce qui sort du périmètre."))
 H.append(puce(
-    "<b>Pas d\u2019intelligence artificielle.</b> Le sujet n\u2019en demande pas. Une suggestion "
-    "automatique de légendes serait un bonus possible, décrit au chapitre 9, mais elle "
-    "introduirait une clé d\u2019API à protéger et une dépendance réseau au moment de la "
-    "démonstration."))
+    "<b>Pas d\u2019intelligence artificielle.</b> Le sujet n\u2019en demande pas, et "
+    "l\u2019aide à la rédaction est assurée autrement : le bouton « Inspire-moi » puise dans "
+    "une liste de légendes écrites à la main (section 3.8). Le résultat est immédiat, ne "
+    "dépend d\u2019aucun service extérieur et ne peut produire aucun contenu inapproprié, "
+    "puisque les textes viennent d\u2019une liste fermée. Un modèle de vision embarqué a été "
+    "évalué puis écarté : plusieurs centaines de méga-octets à télécharger chez "
+    "l\u2019utilisateur, pour une légende de moins bonne qualité."))
 
 H.append(PageBreak())
 
@@ -705,6 +715,8 @@ generateur-memes/
 +-- docs/                          Sujet, maquettes, ce dossier technique
 +-- public/
 |   +-- logo.png                   Logo SUPINFO (favicon et en-tete)
+|   +-- doge.png                   Illustration de la banniere d'accueil
+|   +-- modeles/                   Huit images de depart + CREDITS.md
 |
 +-- supabase/
 |   +-- migrations/                A rejouer pour recreer la base
@@ -714,6 +726,7 @@ generateur-memes/
 +-- src/
 |   +-- components/
 |   |   +-- BoutonsPartage.tsx     Partage natif, reseaux sociaux, copie du lien
+|   |   +-- ChoixModele.tsx        Grille des images de depart
 |   |   +-- Chargement.tsx         Indicateur d'attente reutilisable
 |   |   +-- Entete.tsx             Navigation et menu « Mon espace »
 |   |   +-- RouteProtegee.tsx      Redirige vers /connexion si non authentifie
@@ -723,6 +736,8 @@ generateur-memes/
 |   |
 |   +-- lib/
 |   |   +-- supabase.ts            Client Supabase et URL publiques du Storage
+|   |   +-- inspirations.ts        Legendes du bouton « Inspire-moi »
+|   |   +-- modeles.ts             Catalogue des images de depart
 |   |   +-- telecharger.ts         Telechargement de blob, noms de fichiers surs
 |   |   +-- types.ts               Types TypeScript et listes d'options
 |   |
@@ -1033,6 +1048,45 @@ H.append(p(
     "démarrage, puis s\u2019abonne aux changements : connexion, déconnexion, et "
     "rafraîchissement automatique du jeton. L\u2019abonnement est résilié au démontage, pour "
     "ne pas fuiter."))
+
+H.append(Spacer(1, 10))
+H.append(Paragraph(
+    '3.8  Les images de départ et le bouton « Inspire-moi »', S['h2']))
+H.append(p(
+    "Deux aides permettent de produire un mème sans rien préparer. Elles répondent aux "
+    "deux obstacles concrets rencontrés par un nouvel utilisateur : ne pas avoir "
+    "d\u2019image sous la main, et ne pas savoir quoi écrire."))
+
+H.append(Paragraph('Les images de départ', S['h3']))
+H.append(p(
+    "Huit images sont livrées avec l\u2019application, dans "
+    "<font face=\"Courier\">public/modeles/</font>. Un clic sur une vignette la charge "
+    "dans l\u2019éditeur, exactement comme un téléversement."))
+H += encadre(
+    "Pourquoi les images sont-elles livrées avec le projet ?",
+    "Les charger depuis un service extérieur aurait paru plus élégant, mais aurait cassé "
+    "l\u2019export. Une image venue d\u2019un autre domaine « contamine » le canvas : le "
+    "navigateur refuse alors <font face=\"Courier\">toBlob()</font>, et l\u2019enregistrement "
+    "échouerait au dernier moment. En servant les images depuis la même origine que la "
+    "page, le canvas reste exportable.",
+    couleur=BLEU, fond=BLEU_CLAIR)
+H.append(p(
+    "Elles sont redimensionnées à 1080 px de large, la largeur maximale du moteur de "
+    "rendu : au-delà, les pixels supplémentaires sont écartés au moment du tracé. "
+    "L\u2019ensemble passe ainsi de 52 Mo à 1,2 Mo. Leur origine et leur licence sont "
+    "consignées dans <font face=\"Courier\">public/modeles/CREDITS.md</font>."))
+
+H.append(Paragraph('Le bouton « Inspire-moi »', S['h3']))
+H.append(p(
+    "Il tire au sort un duo de légendes dans "
+    "<font face=\"Courier\">src/lib/inspirations.ts</font> et remplit les deux champs. "
+    "Le tirage exclut la proposition déjà affichée : sans cette précaution, un clic sur "
+    "deux retomberait de temps en temps sur le même texte et le bouton semblerait cassé."))
+H.append(p(
+    "Les légendes sont volontairement génériques — « ça marchait hier » / « je n\u2019ai rien "
+    "touché » — plutôt que descriptives. Une légende qui ne décrit pas l\u2019image "
+    "fonctionne avec n\u2019importe quelle image, et l\u2019utilisateur garde la main pour la "
+    "retoucher : l\u2019outil propose, il ne décide pas."))
 
 H.append(PageBreak())
 
@@ -1543,9 +1597,11 @@ H += titre1('9', 'Pistes d\u2019évolution')
 H.append(tableau(
     ['Évolution', 'Intérêt', 'Coût estimé'],
     [
-        ['Banque de modèles classiques (Doge, Drake, Kermit\u2026)',
-         'Supprime l\u2019obligation d\u2019avoir une image sous la main : on crée un mème en '
-         'deux clics. Très démonstratif.', 'Faible'],
+        ['Gabarits à plusieurs cases (Drake, « deux boutons »\u2026)',
+         'Les huit images de départ livrées en 3.8 résolvent le cas simple. Les mèmes '
+         'les plus reconnaissables empilent en revanche deux ou trois cases, chacune '
+         'avec son texte : le moteur de rendu devrait accepter une grille, pas '
+         'seulement un haut et un bas.', 'Moyen'],
         ['Page publique de partage avec balises <font face="Courier">og:image</font>',
          'Fait apparaître l\u2019aperçu réel du mème dans les publications Facebook ou X. '
          'Demande une fonction serveur, une application monopage ne sachant pas produire '
@@ -1553,9 +1609,11 @@ H.append(tableau(
         ['Texte déplaçable à la souris',
          'Liberté de composition complète. Impose une bibliothèque de scène graphique '
          'de type Konva.', 'Élevé'],
-        ['Suggestion de légendes par IA',
-         'Un bouton « Inspire-moi » qui analyse l\u2019image et propose des textes. À '
-         'implémenter en fonction Edge pour que la clé d\u2019API reste côté serveur.',
+        ['Légendes tenant compte de l\u2019image',
+         'Le bouton « Inspire-moi » tire aujourd\u2019hui au hasard, sans regarder '
+         'l\u2019image. Un modèle de vision pourrait restreindre le tirage aux légendes '
+         'adaptées au sujet reconnu. À faire en fonction Edge, pour que la clé d\u2019API '
+         'reste côté serveur et que rien de lourd ne soit téléchargé chez le visiteur.',
          'Moyen'],
         ['Modération automatique des images',
          'Nécessaire seulement si une galerie publique est ouverte.', 'Moyen'],

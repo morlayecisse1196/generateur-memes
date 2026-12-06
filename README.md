@@ -6,9 +6,14 @@ galerie personnelle.
 
 Mini-projet d'admission SUPINFO B.Eng.3 / M.Eng.1.
 
-> 📄 **[Dossier technique complet (PDF, 27 pages)](docs/dossier-technique.pdf)** — technologies,
-> architecture détaillée, installation pas à pas et création d'un projet Supabase depuis zéro,
-> migrations comprises.
+> 📄 **Dossier technique complet** — technologies, architecture détaillée, installation pas à pas
+> et création d'un projet Supabase depuis zéro, migrations comprises.
+> Disponible en [PDF](docs/dossier-technique.pdf) et en
+> [Word](docs/dossier-technique.docx) (25 pages).
+>
+> Les deux formats sont produits à partir du **même contenu** : `docs/generer-dossier-technique.py`
+> écrit le PDF, `docs/generer-dossier-word.py` relit ce contenu et écrit le `.docx`. Une
+> correction profite donc aux deux, sans risque de divergence.
 
 ---
 

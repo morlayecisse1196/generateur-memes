@@ -5,6 +5,7 @@
 # Sans ces lignes, Git peut prendre un PDF pour du texte et convertir ses
 # fins de ligne, ce qui le rend illisible.
 *.pdf   binary
+*.docx  binary
 *.png   binary
 *.jpg   binary
 *.jpeg  binary
