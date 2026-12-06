@@ -18,5 +18,6 @@ VIDEO DEMO/
 # Seules les versions optimisées de public/modeles/ sont versionnées.
 docs/modeles/
 
-# Archive de build éventuelle.
-dist.zip
+# Archives (sauvegardes, exports) : jamais versionnées.
+# Un .env.zip ou un projet.zip emporterait les clés du fichier .env.
+*.zip
