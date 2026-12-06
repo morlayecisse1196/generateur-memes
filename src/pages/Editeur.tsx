@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Eye, ImageIcon, Loader2, Save, UploadCloud } from 'lucide-react'
+import { Eye, ImageIcon, Loader2, Save, Shuffle, UploadCloud } from 'lucide-react'
+import ChoixModele from '../components/ChoixModele'
 import { BUCKET, supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { COULEURS, POLICES, TAILLES } from '../lib/types'
+import { inspirationAuHasard, type Inspiration } from '../lib/inspirations'
+import { urlModele, type Modele } from '../lib/modeles'
 import {
   canvasVersBlob,
   chargerImageDepuisFichier,
+  chargerImageDepuisUrl,
   dessinerMeme,
   OPTIONS_PAR_DEFAUT,
   type OptionsMeme,
@@ -23,12 +27,14 @@ export default function Editeur() {
   const inputFichierRef = useRef<HTMLInputElement>(null)
 
   const [nomFichier, setNomFichier] = useState<string | null>(null)
+  const [modeleChoisi, setModeleChoisi] = useState<string | null>(null)
   const [options, setOptions] = useState<OptionsMeme>(OPTIONS_PAR_DEFAUT)
   const [titre, setTitre] = useState('')
   const [survol, setSurvol] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
   const [enregistrement, setEnregistrement] = useState(false)
   const [policesPretes, setPolicesPretes] = useState(false)
+  const [inspiration, setInspiration] = useState<Inspiration | undefined>()
 
   // Les polices doivent être chargées AVANT le premier dessin, sinon le canvas
   // rend une police de repli et l'aperçu ne correspond pas au résultat final.
@@ -65,6 +71,7 @@ export default function Editeur() {
 
     try {
       imageRef.current = await chargerImageDepuisFichier(fichier)
+      setModeleChoisi(null)
       setNomFichier(fichier.name)
       if (!titre) setTitre(fichier.name.replace(/\.[^.]+$/, ''))
     } catch (e) {
@@ -74,6 +81,24 @@ export default function Editeur() {
 
   function surChangementFichier(e: ChangeEvent<HTMLInputElement>) {
     void accepterFichier(e.target.files?.[0])
+  }
+
+  async function choisirModele(modele: Modele) {
+    setErreur(null)
+    try {
+      imageRef.current = await chargerImageDepuisUrl(urlModele(modele))
+      setModeleChoisi(modele.fichier)
+      setNomFichier(modele.nom)
+      if (!titre) setTitre(modele.nom)
+    } catch (e) {
+      setErreur(e instanceof Error ? e.message : "Ce modèle n'a pas pu être chargé.")
+    }
+  }
+
+  function inspirer() {
+    const tirage = inspirationAuHasard(inspiration)
+    setInspiration(tirage)
+    setOptions((o) => ({ ...o, texteHaut: tirage.haut, texteBas: tirage.bas }))
   }
 
   async function enregistrer() {
@@ -189,6 +214,10 @@ export default function Editeur() {
                 {nomFichier}
               </p>
             )}
+
+            <div className="mt-4">
+              <ChoixModele selection={modeleChoisi} onChoisir={choisirModele} />
+            </div>
           </section>
 
           {/* 2. Textes */}
@@ -209,6 +238,19 @@ export default function Editeur() {
                 placeholder="Texte en bas…"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-marque-600 focus:ring-2 focus:ring-marque-100"
               />
+
+              <button
+                type="button"
+                onClick={inspirer}
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-marque-600 bg-white py-2.5 text-sm font-semibold text-marque-600 transition hover:bg-marque-50"
+              >
+                <Shuffle className="h-4 w-4" />
+                Inspire-moi
+              </button>
+              <p className="text-xs text-slate-400">
+                Remplit les deux champs avec une légende au hasard. À vous de la
+                retoucher ensuite.
+              </p>
             </div>
           </section>
 

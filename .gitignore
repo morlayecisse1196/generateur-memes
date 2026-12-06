@@ -13,3 +13,10 @@ dist-ssr
 # Conservée en local, à diffuser autrement (voir README).
 VIDEO DEMO/
 *.mp4
+
+# Images sources des modèles, avant redimensionnement (52 Mo).
+# Seules les versions optimisées de public/modeles/ sont versionnées.
+docs/modeles/
+
+# Archive de build éventuelle.
+dist.zip

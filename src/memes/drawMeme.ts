@@ -151,6 +151,23 @@ export function chargerImageDepuisFichier(fichier: File): Promise<HTMLImageEleme
   })
 }
 
+/**
+ * Charge une image servie par l'application elle-même (dossier `public/`).
+ *
+ * L'URL doit rester sur la même origine que la page : une image venue d'un
+ * autre domaine « contaminerait » le canvas, et `canvasVersBlob` échouerait
+ * au moment de l'export. C'est la raison pour laquelle les modèles sont
+ * livrés avec l'application plutôt que chargés depuis un service extérieur.
+ */
+export function chargerImageDepuisUrl(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image()
+    image.onload = () => resolve(image)
+    image.onerror = () => reject(new Error("Ce modèle n'a pas pu être chargé."))
+    image.src = url
+  })
+}
+
 /** Exporte le canvas en PNG. */
 export function canvasVersBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {

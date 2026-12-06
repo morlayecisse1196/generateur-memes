@@ -36,6 +36,8 @@ Mini-projet d'admission SUPINFO B.Eng.3 / M.Eng.1.
 | Téléchargement du mème en PNG | ✅ | `/succes/:id`, `/galerie` |
 | Partage sur les réseaux sociaux (Facebook, X, WhatsApp, lien) | ✅ | `/succes/:id` |
 | Galerie personnelle avec suppression | ✅ | `/galerie` |
+| Huit images de départ prêtes à l'emploi | ✅ | `/editeur` |
+| Bouton « Inspire-moi » : légendes tirées au hasard | ✅ | `/editeur` |
 | Comptes utilisateurs (inscription / connexion) | ✅ | `/connexion` |
 
 ---
@@ -175,7 +177,8 @@ fichier `.env` (étape 3 de l'installation rapide).
 generateur-memes/
 ├── docs/                        Sujet du mini-projet et maquettes
 ├── public/
-│   └── logo.png                 Logo SUPINFO (favicon + en-tête)
+│   ├── logo.png                 Logo SUPINFO (favicon + en-tête)
+│   └── modeles/                 Huit images de départ + CREDITS.md
 ├── supabase/
 │   └── migrations/              Scripts SQL à rejouer sur un nouveau projet
 │       ├── 001_schema_initial.sql
@@ -183,12 +186,15 @@ generateur-memes/
 ├── src/
 │   ├── components/
 │   │   ├── BoutonsPartage.tsx   Partage natif + réseaux sociaux + copie du lien
+│   │   ├── ChoixModele.tsx      Grille des images de départ
 │   │   ├── Chargement.tsx
 │   │   ├── Entete.tsx           Barre de navigation et menu « Mon espace »
 │   │   └── RouteProtegee.tsx    Redirige vers /connexion si non authentifié
 │   ├── hooks/
 │   │   └── useAuth.tsx          Contexte d'authentification Supabase
 │   ├── lib/
+│   │   ├── inspirations.ts      Légendes toutes faites du bouton « Inspire-moi »
+│   │   ├── modeles.ts           Catalogue des images de départ
 │   │   ├── supabase.ts          Client Supabase et URL publiques du Storage
 │   │   ├── telecharger.ts       Téléchargement de blob et noms de fichiers
 │   │   └── types.ts             Types et listes d'options de l'éditeur
@@ -233,6 +239,26 @@ depuis Google Fonts). Impact, la police classique des mèmes, n'est installée n
 sur Android : s'y fier produirait un rendu différent selon la machine. Anton en est
 l'équivalent libre. L'éditeur attend `document.fonts.ready` avant le premier dessin, sinon le
 canvas rendrait une police de repli.
+
+### Les images de départ et le bouton « Inspire-moi »
+
+Deux aides permettent de produire un mème sans rien préparer.
+
+**Les images de départ** sont livrées avec l'application, dans `public/modeles/`.
+Ce choix n'est pas qu'une question de commodité : une image chargée depuis un autre
+domaine « contaminerait » le canvas, et l'export PNG échouerait au moment de
+l'enregistrement. En les servant depuis la même origine que la page, l'export reste
+possible. Elles sont redimensionnées à 1080 px, la largeur maximale du moteur de rendu :
+plus grandes, elles alourdiraient le dépôt sans rien changer au résultat.
+
+**Le bouton « Inspire-moi »** tire au hasard un duo de légendes dans la liste de
+`src/lib/inspirations.ts` et remplit les deux champs. Le tirage exclut la proposition
+déjà affichée, sans quoi un clic sur deux semblerait sans effet. Les textes sont
+volontairement génériques : une légende qui ne décrit pas l'image fonctionne avec
+n'importe quel modèle, et l'utilisateur garde la main pour la retoucher.
+
+L'origine et la licence de chaque image sont documentées dans
+[`public/modeles/CREDITS.md`](public/modeles/CREDITS.md).
 
 ### La sécurité des données
 
